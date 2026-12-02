@@ -1,0 +1,12 @@
+[
+ {"id":1,"type":"pothole","lat":26.176,"lon":49.965,"severity":4,"start_date":"2026-11-28","end_date":"2026-12-20"},
+ {"id":2,"type":"water","lat":26.115,"lon":49.891,"severity":5,"start_date":"2026-12-01","end_date":"2026-12-06"},
+ {"id":3,"type":"construction","lat":26.055,"lon":49.817,"severity":3,"start_date":"2026-12-02","end_date":"2026-12-15"},
+ {"id":4,"type":"pothole","lat":25.994,"lon":49.744,"severity":2,"start_date":"2026-11-25","end_date":"2026-12-30"},
+ {"id":5,"type":"water","lat":26.358,"lon":50.075,"severity":4,"start_date":"2026-12-01","end_date":"2026-12-05"},
+ {"id":6,"type":"construction","lat":26.440,"lon":50.099,"severity":4,"start_date":"2026-12-02","end_date":"2026-12-12"},
+ {"id":7,"type":"pothole","lat":26.522,"lon":50.123,"severity":5,"start_date":"2026-11-20","end_date":"2026-12-25"},
+ {"id":8,"type":"water","lat":26.603,"lon":50.147,"severity":3,"start_date":"2026-12-02","end_date":"2026-12-04"},
+ {"id":9,"type":"pothole","lat":26.140,"lon":49.930,"severity":3,"start_date":"2026-11-30","end_date":"2026-12-18"},
+ {"id":10,"type":"construction","lat":26.300,"lon":50.060,"severity":2,"start_date":"2026-12-01","end_date":"2026-12-10"}
+]
