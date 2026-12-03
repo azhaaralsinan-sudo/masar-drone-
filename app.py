@@ -46,7 +46,7 @@ if "plan" in st.session_state:
     st.metric("الوقت (دقيقة)", round(r["duration_min"]))
     m = folium.Map(location=places[a], zoom_start=9)
     folium.PolyLine(r["coords"], color="green", weight=6).add_to(m)
-    folium.Marker(places[a], tooltip="الشاحنة 🚚").add_to(m)
+    folium.Marker(places[a], tooltip="الشاحنة 🚚", icon=folium.Icon(color="green", icon="truck", prefix="fa")).add_to(m)
     folium.Marker(places[b], tooltip="الوجهة", icon=folium.Icon(color="black")).add_to(m)
     for h in p["active_hazards"]:
         folium.Marker((h["lat"], h["lon"]), tooltip=f"{agent.TYPE_AR[h['type']]} - خطورة {h['severity']}",
