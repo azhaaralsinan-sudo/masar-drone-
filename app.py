@@ -52,5 +52,8 @@ if "plan" in st.session_state:
         folium.Marker((h["lat"], h["lon"]), tooltip=f"{agent.TYPE_AR[h['type']]} - خطورة {h['severity']}",
                       icon=folium.Icon(color=COLORS[h["type"]], icon=ICONS[h["type"]])).add_to(m)
     st_folium(m, width=900, height=500)
+    report_text = agent.build_report(p, choice, a, b)
+    st.download_button("📄 حمّلي تقرير الرحلة", data=report_text.encode("utf-8"),
+                       file_name="taqrir_masar.txt", mime="text/plain")
     imp = agent.impact(p)
     st.success(f"الأثر: الأأمن يتجنب {imp['hazards_avoided']} خطر بفرق {imp['extra_minutes']} دقيقة.")
