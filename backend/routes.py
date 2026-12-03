@@ -72,18 +72,60 @@ def fetch_routes(start, end, timeout=8):
         return _demo_routes(start, end), "demo"
 
 
-def plan(start, end, hazards=None, today=None):
-    hazards = active_hazards(hazards if hazards is not None else load_hazards(), today)
-    routes, source = fetch_routes(start, end)
+def snap_hazards(hazards, coords, snap_km=12):
+    """يثبّت كل خطر على أقرب نقطة في الطريق الرئيسي، ويتجاهل الأخطار البعيدة."""
+    out = []
+    for h in hazards:
+        pt = (h["lat"], h["lon"])
+        best = min(coords, key=lambda c: haversine_m(pt, c))
+        if haversine_m(pt, best) <= snap_km * 1000:
+            out.append({**h, "lat": best[0], "lon": best[1]})
+    return out
+
+
+def fetch_via_route(start, via, end, timeout=8):
+    url = ("https://router.project-osrm.org/route/v1/driving/"
+           f"{start[1]},{start[0]};{via[1]},{via[0]};{end[1]},{end[0]}")
+    try:
+        r = requests.get(url, params={"overview": "full", "geometries": "geojson"}, timeout=timeout)
+        r.raise_for_status()
+        rt = r.json()["routes"][0]
+        return {"coords": [(y, x) for x, y in rt["geometry"]["coordinates"]],
+                "distance_km": rt["distance"] / 1000, "duration_min": rt["duration"] / 60}
+    except Exception:
+        return None
+
+
+def _score(routes, hazards):
     for r in routes:
         r["risk"], r["hazards"] = route_risk(r["coords"], hazards)
+
+
+def plan(start, end, hazards=None, today=None):
+    all_h = active_hazards(hazards if hazards is not None else load_hazards(), today)
+    routes, source = fetch_routes(start, end)
+    base = min(routes, key=lambda r: r["duration_min"])
+    nearby = snap_hazards(all_h, base["coords"])
+    _score(routes, nearby)
+    # إذا ما فيه بدائل كافية: نولّد التفافات حقيقية عبر نقطة جانبية
+    if source == "osrm" and base["hazards"]:
+        pivot = max(base["hazards"], key=lambda h: h["severity"])
+        dlat, dlon = end[0] - start[0], end[1] - start[1]
+        norm = math.hypot(dlat, dlon) or 1
+        for sign in (1, -1):
+            via = (pivot["lat"] + sign * (-dlon / norm) * 0.05,
+                   pivot["lon"] + sign * (dlat / norm) * 0.05)
+            extra = fetch_via_route(start, via, end)
+            if extra:
+                routes.append(extra)
+        _score(routes, nearby)
     fastest = min(routes, key=lambda r: r["duration_min"])
     safest = min(routes, key=lambda r: (r["risk"], r["duration_min"]))
     dmin = fastest["duration_min"]
     rmax = max(r["risk"] for r in routes) or 1
     balanced = min(routes, key=lambda r: 0.5 * r["duration_min"] / dmin + 0.5 * r["risk"] / rmax)
     return {"fastest": fastest, "safest": safest, "balanced": balanced,
-            "source": source, "active_hazards": hazards}
+            "source": source, "active_hazards": nearby}
 
 
 if __name__ == "__main__":
